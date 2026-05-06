@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskExchange - бесплатная биржа заданий</title>
+    <style>
+        body { font-family: Arial; padding: 15px; background: #f0f0f0; margin: 0; }
+        .card { background: white; padding: 15px; margin: 15px 0; border-radius: 13px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        button, input, textarea { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+        button { background: #007bff; color: white; border: none; cursor: pointer; }
+        .balance { background: #28a745; color: white; padding: 10px; border-radius: 13px; text-align: center; font-size: 20px; }
+        h3 { margin-top: 0; }
+        hr { margin: 20px 0; }
+        .task-item { border-bottom: 1px solid #eee; padding: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="balance">💰 Баланс: {{ user.balance }} руб.</div>
+    <div style="font-size: 12px; text-align: center; margin: 5px;">Ваш ID: {{ user_id }}</div>
+
+    <div class="card">
+        <h3>➕ Создать задание (от 2 руб)</h3>
+        <form action="/create_task" method="post">
+            <input type="hidden" name="user_id" value="{{ user_id }}">
+            <input type="text" name="title" placeholder="Название" required>
+            <textarea name="description" placeholder="Описание" rows="3" required></textarea>
+            <input type="number" name="price" placeholder="Цена (руб)" min="2" required>
+            <button type="submit">Создать за 2+ руб</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>📋 Доступные задания</h3>
+        {% if open_tasks %}
+            {% for task in open_tasks %}
+            <div class="task-item">
+                <b>{{ task[1] }}</b><br>
+                {{ task[2][:100] }}<br>
+                💰 {{ task[3] }} руб<br>
+                <form action="/take_task/{{ task[0] }}" method="post">
+                    <input type="hidden" name="user_id" value="{{ user_id }}">
+                    <button type="submit">Взять в работу</button>
+                </form>
+            </div>
+            {% endfor %}
+        {% else %}
+            <i>Нет заданий</i>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3>⚙️ Мои задания в работе</h3>
+        {% if my_tasks %}
+            {% for task in my_tasks %}
+            <div class="task-item">
+                <b>{{ task[1] }}</b><br>
+                {{ task[2][:100] }}<br>
+                💰 {{ task[3] }} руб (после выполнения: +{{ task[3]//2 }} руб)<br>
+                <form action="/complete_task/{{ task[0] }}" method="post">
+                    <input type="hidden" name="user_id" value="{{ user_id }}">
+                    <button type="submit">✅ Выполнил(а)</button>
+                </form>
+            </div>
+            {% endfor %}
+        {% else %}
+            <i>Нет взятых заданий</i>
+        {% endif %}
+    </div>
+</body>
+</html>
